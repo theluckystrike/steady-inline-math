@@ -5,7 +5,7 @@ import SteadyInlineMathPlugin from '../src/main';
 import { SteadyInlineMathSettingTab } from '../src/settings';
 afterEach(resetPro);
 describe('Sponsors gates', () => {
-	it('uses the reference price and public client', () => { expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, scope: 'read:user' }); expect(PRO_UI.priceText).toBe('Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.'); });
+	it('uses the reference price and public client', () => { expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, scope: 'read:user' }); expect(PRO_UI.priceText).toBe('Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.'); });
 	it('starts off and unbinds listeners', () => {
 		expect(isPro()).toBe(false); const callbacks = new Set<() => void>(); let on = true;
 		bindPro({ isPro: () => on, onChange: (cb: () => void) => { callbacks.add(cb); return () => callbacks.delete(cb); } } as never);
