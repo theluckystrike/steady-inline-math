@@ -19,7 +19,7 @@ export class SteadyInlineMathSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			{ name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'steady-inline-math', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'steady-inline-math', surface: 'settings', detail: PRO_UI.proSummary, proFeatures: ['Define per-folder include and exclude rules to control where the Live Preview guard runs', 'Override parent exclusions with specific child folder rules such as +Archive/Study', 'Open the side equation panel to list eligible inline equations and line numbers for the active note'] }); } }, ...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
 			{ name: 'Enable guard', desc: 'Add temporary braces while you edit an inline equation in Live Preview.', control: { type: 'toggle', key: 'enabled', defaultValue: true } },
 			{ name: 'Folder rules (Pro)', desc: 'One rule per line. Use -Archive to skip a folder. Use +Archive/Study to enable a child folder. Outside the rules, the guard stays on.', control: { type: 'textarea', key: 'folderRules', defaultValue: '', disabled: () => !isPro() } },
 		];
