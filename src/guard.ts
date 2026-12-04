@@ -149,11 +149,20 @@ export class GuardController {
 		return [...this.views].some((v) => v.state === state && (v.composing || this.composing.has(v)));
 	}
 	refresh(): void {
+		if (this.stopped) return;
 		for (const view of this.views) if (!this.isComposing(view.state)) view.dispatch({ effects: refreshEffect.of(null) });
 	}
 	stop(): void {
 		this.stopped = true;
-		for (const view of this.views) { const spec = cleanupSpec(view.state); if (spec) view.dispatch(spec); }
+		this.composing.clear();
+		for (const view of [...this.views]) {
+			try {
+				const spec = cleanupSpec(view.state);
+				if (spec) view.dispatch(spec);
+			} catch {
+				// Ignore views already torn down by the host during unload.
+			}
+		}
 	}
 	/** Text without this instance's temporary characters. Used by the local panel. */
 	cleanText(view: EditorView): string { return cleanSource(view.state); }

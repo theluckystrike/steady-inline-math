@@ -42,7 +42,14 @@ export default class SteadyInlineMathPlugin extends Plugin {
 			this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
 		});
 	}
-	onunload(): void { this.guard.stop(); resetPro(); }
+	onunload(): void {
+		this.guard.stop();
+		this.lost.clear();
+		this.panels.clear();
+		this.panelPath = '';
+		this.pro = null;
+		resetPro();
+	}
 	/** A tab close can save the guarded source after cleanup. Replace it only in a closed note that holds exactly that source. */
 	queueRestore(path: string, guarded: string, clean: string): void {
 		if (!path) return;

@@ -7,7 +7,8 @@ import { helloSettingItems } from './hello/settings';
 export interface SteadyInlineMathSettings { enabled: boolean; folderRules: string }
 export const DEFAULT_SETTINGS: SteadyInlineMathSettings = { enabled: true, folderRules: '' };
 export function normalizeSettings(saved: Partial<SteadyInlineMathSettings> | null | undefined): SteadyInlineMathSettings {
-	return { enabled: typeof saved?.enabled === 'boolean' ? saved.enabled : true, folderRules: typeof saved?.folderRules === 'string' ? saved.folderRules : '' };
+	const s = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+	return { enabled: typeof s.enabled === 'boolean' ? s.enabled : true, folderRules: typeof s.folderRules === 'string' ? s.folderRules : '' };
 }
 export class SteadyInlineMathSettingTab extends PluginSettingTab {
 	constructor(app: ConstructorParameters<typeof PluginSettingTab>[0], readonly owner: SteadyInlineMathPlugin) { super(app, owner); }

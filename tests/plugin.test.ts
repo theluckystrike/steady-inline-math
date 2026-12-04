@@ -15,6 +15,17 @@ describe('SteadyInlineMathPlugin', () => {
 	it('repairs bad saved settings', () => {
 		expect(normalizeSettings({ enabled: 5 as never, folderRules: 8 as never })).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings([] as never)).toEqual(DEFAULT_SETTINGS);
+	});
+
+	it('cleans up panels, pro state and guard on repeated onunload calls', () => {
+		const app = App.createConfigured__({ files: {} });
+		const plugin = new SteadyInlineMathPlugin(app as never, manifest as never);
+		plugin.panels.add({ render: () => undefined } as never);
+		plugin.onunload();
+		plugin.onunload();
+		expect(plugin.panels.size).toBe(0);
+		expect(plugin.pro).toBeNull();
 	});
 
 	it('restores the clean source of a closed tab only when the file holds the guarded source', async () => {

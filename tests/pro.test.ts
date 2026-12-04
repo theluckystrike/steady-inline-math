@@ -19,6 +19,13 @@ describe('Sponsors gates', () => {
 		expect(folderEnabled('Archive-old/a.md', rules, true)).toBe(true);
 		expect(folderEnabled('archive/a.md', rules, true)).toBe(true);
 	});
+	it('handles Windows paths, CRLF, UTF-8 BOM and null inputs in folder rules', () => {
+		const rules = '\uFEFF-Archive\\Old\r\n+ Archive\\Old\\Keep\r\n';
+		expect(folderEnabled('Archive\\Old\\a.md', rules, true)).toBe(false);
+		expect(folderEnabled('Archive\\Old\\Keep\\a.md', rules, true)).toBe(true);
+		expect(folderEnabled(null as unknown as string, rules, true)).toBe(true);
+		expect(folderEnabled('Archive/a.md', null as unknown as string, true)).toBe(true);
+	});
 	it('blocks the panel without Pro', async () => {
 		const plugin = Object.create(SteadyInlineMathPlugin.prototype) as SteadyInlineMathPlugin;
 		await expect(plugin.showEquations()).resolves.toBe(false);
@@ -31,4 +38,13 @@ describe('Sponsors gates', () => {
 });
 describe('panel parser', () => {
 	it('finds two equations with source line numbers', () => expect(equations('Text $x$.\n\nText $y+z$.')).toEqual([{ from: 5, to: 8, line: 1, text: 'x' }, { from: 16, to: 21, line: 3, text: 'y+z' }]));
+	it('returns empty for null or empty input and preserves CRLF UTF-16 offsets', () => {
+		expect(equations(null as unknown as string)).toEqual([]);
+		expect(equations('')).toEqual([]);
+		const src = 'A $x$.\r\n\r\nB $y$.';
+		const found = equations(src);
+		expect(found).toHaveLength(2);
+		expect(src.slice(found[0]!.from, found[0]!.to)).toBe('$x$');
+		expect(src.slice(found[1]!.from, found[1]!.to)).toBe('$y$');
+	});
 });

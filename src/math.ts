@@ -2,6 +2,7 @@
 export interface Equation { from: number; to: number; line: number; text: string }
 
 export function equations(source: string): Equation[] {
+	if (typeof source !== 'string' || !source) return [];
 	const result: Equation[] = [];
 	const lines = source.split('\n');
 	let offset = 0;
@@ -47,13 +48,15 @@ export function equations(source: string): Equation[] {
 /** Folder paths have exact, case-sensitive segment boundaries. */
 export function folderEnabled(path: string, rules: string, pro: boolean): boolean {
 	if (!pro) return true;
-	const entries = rules.split('\n').map((s) => s.trim()).filter(Boolean);
+	if (typeof path !== 'string' || typeof rules !== 'string') return true;
+	const normalizedPath = path.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+	const entries = rules.replace(/^\uFEFF/, '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 	let enabled = true;
 	let depth = -1;
 	for (const entry of entries) {
 		const on = !entry.startsWith('-');
-		const folder = entry.replace(/^[+-]/, '').replace(/^\/+|\/+$/g, '');
-		if (folder && (path === folder || path.startsWith(folder + '/')) && folder.length >= depth) {
+		const folder = entry.replace(/^[+-]\s*/, '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+		if (folder && (normalizedPath === folder || normalizedPath.startsWith(folder + '/')) && folder.length >= depth) {
 			enabled = on;
 			depth = folder.length;
 		}
